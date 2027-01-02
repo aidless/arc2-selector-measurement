@@ -127,7 +127,9 @@ class HonestySurfaceTest(unittest.TestCase):
         self.assertIn("unittest discover -s tests", ci)
         self.assertNotIn("pip install", ci)
 
-    def test_src_compiles_except_notebook_shell_cells(self):
+    def test_src_including_notebook_wrappers_compiles(self):
+        for name in ("cell_02.py", "cell_08.py"):
+            self.assertTrue((ROOT / "src" / name).is_file(), name)
         failed = []
         with tempfile.TemporaryDirectory() as tmp:
             for path in sorted((ROOT / "src").glob("*.py")):
@@ -139,7 +141,7 @@ class HonestySurfaceTest(unittest.TestCase):
                     )
                 except py_compile.PyCompileError:
                     failed.append(path.name)
-        self.assertEqual(failed, ["cell_02.py", "cell_08.py"])
+        self.assertEqual(failed, [])
         analysis_text = "\n".join(
             path.read_text() for path in (ROOT / "analysis").rglob("*.py")
         )

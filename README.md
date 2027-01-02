@@ -21,11 +21,19 @@ python3 analysis/sign_test.py tests/fixtures/base_pass.jsonl tests/fixtures/cand
 python3 -m unittest discover -s tests -q
 ```
 
-`.github/workflows/ci.yml` runs that unittest discovery on Python 3.11, then `python -m compileall -q analysis tests`. The suite compiles the importable modules under `src/`. `src/cell_02.py` and `src/cell_08.py` are notebook shell lines (`!pip`, and a kernel launch that names the CUDA `ptxas` binary). They are not Python modules, and the offline commands do not run them. The job does not train, does not install a requirements file, and does not download the competition.
+`.github/workflows/ci.yml` runs that unittest discovery on Python 3.11, then `python -m compileall -q analysis tests`. The full syntax check includes both notebook wrappers, `src/cell_02.py` and `src/cell_08.py`. Compilation does not execute their installation or kernel commands. The offline analysis job neither installs dependencies nor downloads competition data. PR Checks runs pytest separately.
 
 ## Noise floor
 
 `scores.json` transcribes `kaggle competitions submissions -c arc-prize-2026-arc-agi-2` on 2026-11-03 (`evidence_status`: `transcribed_not_reverified`). Each recorded `code_sha256` is 16 hex characters as stored. This checkout does not re-hash a submission bundle and does not re-pull Kaggle.
+
+![ARC-AGI-2 leaderboard noise floor: six submissions grouped by recorded code hash](figures/noise-floor.png)
+
+*The six leaderboard rows of `scores.json`, coloured by recorded code hash: two same-code
+pairs (Δ = 2.08 and Δ = 1.25) and one un-hashed context pair (hatched, excluded from the
+floor). Regenerate with `python3 analysis/plot_noise_floor.py` — the script reads
+`scores.json` verbatim and retypes nothing.*
+
 
 The floor is hash `96e6f2e7f7113147`, refs `57857093` and `57891197`, public scores 29.72 and 27.64, spread 2.08.
 Hash `f35df0a5dff359f8` (refs `57652539` and `57757933`, scores 28.47 and 27.22) spreads 1.25.
@@ -263,3 +271,5 @@ python3 analysis/recompute_selectors.py \
 ## Licences
 
 Code written here (`analysis/`, `src/cell_03.py`, `scores.json`, this README, `LINEAGE.md`, `FAILURE_MODES.md`) is MIT-0 (`LICENSE`). The other files in `src/` are Apache-2.0 (`LICENSE-APACHE-2.0`, per-file table in `LINEAGE.md`). Candidate dumps are CC0 (`LICENSE-CC0`).
+
+[Earlier technical notes and dated results](https://github.com/aidless/arc2-selector-measurement/blob/a824dcebc6f25f1908b9fd5ea624191f0535ce40/README.md)
